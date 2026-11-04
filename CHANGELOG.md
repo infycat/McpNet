@@ -11,6 +11,7 @@
 - 新增的語言、主題、插件功能與 MCP 區塊，現在與舊設定區共用一次只展開一項的行為，避免多個面板同時打開造成高度與捲軸位置跳動。
 - 加強表單欄位和表格分隔線的可見度，改善部分主題下邊界不清的問題。
 - 新版語言、主題、插件功能與 MCP 區塊的展開及切換，現在使用與舊設定區一致的平滑高度動畫。
+- 修復切換舊設定項目時捲動條震動：移除固定列索引與反覆校正，改為動畫完成後依實際標題位置僅在需要時調整一次。
 
 ### English
 
@@ -21,11 +22,12 @@
 - The new Language, Theme, Plugin Features, and MCP sections now follow the same single-open accordion behavior as the existing settings, avoiding multiple panels shifting the content height and scrollbar.
 - Improved form field and table separators for clearer boundaries across themes.
 - New Language, Theme, Plugin Features, and MCP sections now use the same smooth height animation as the existing settings when opening or switching sections.
+- Fixed settings-list scroll jitter when switching existing sections by removing hard-coded row offsets and repeated corrections; the position is now adjusted once after the animation only when needed.
 
 - **Platform / 平台:** Windows x64
 - **File / 檔案:** `McpNet-v1.2.5-windows-x64.exe`
 - **Size / 大小:** 101,068,800 bytes
-- **SHA-256:** `5FB02CD1893031DF893FB2C85CD902B2C08BDB7C4C259DCDC1780554ECA647D1`
+- **SHA-256:** `D90BC8D33E0A6A39AAA7D8EE794ADC87A4E589B8E9215029BCC3A118D36D1541`
 - **Release / 發布:** [GitHub Release](https://github.com/infycat/McpNet/releases/tag/v1.2.5)
 
 ## v1.2.4 — 2026-10-25 — Automatic Local CA Generation / 本機 CA 自動產生

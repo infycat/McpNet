@@ -237,8 +237,10 @@ export default {
       }
     },
     "activeName"(NewName, oldNmae) {
-      const py = window.Theme.GOOS === "windows" ? 0 : -48
-      let mTop = 0
+      // Invalidate any pending scroll correction from a previous accordion
+      // transition. The added settings sections change the row indexes, so
+      // fixed pixel offsets become wrong while sections are opening/closing.
+      const scrollRequest = ++this.SettingsScrollRequest
       if (NewName !== "") {
         this.Title = "程序设置->" + NewName
       } else {
@@ -252,55 +254,41 @@ export default {
         })
         return
       }
-      if (NewName === "常规设置") {
-        mTop = 21
-      } else if (NewName === "SSL证书") {
-        mTop = 21 + 48
-      } else if (NewName === "强制走TCP") {
-        mTop = 21 + (2 * 48)
-      } else if (NewName === "上游网关") {
-        mTop = 21 + (3 * 48)
-      } else if (NewName === "HOSTS设置") {
-        mTop = 21 + (4 * 48)
-      } else if (NewName === "替换规则") {
-        mTop = 21 + (5 * 48)
-      } else if (NewName === "脚本编辑") {
-        mTop = 21 + (6 * 48)
-      } else if (NewName === "进程拦截") {
-        mTop = 21 + (7 * 48) + py
-      } else if (NewName === "请求证书") {
-        mTop = 21 + (8 * 48) + py
-      } else if (NewName === "列表配色") {
-        mTop = 21 + (9 * 48) + py
-      }
-      if (mTop === 0) {
-        return;
-      }
-      let index = 0
-      let lsat = -1;
-      const SetScrollTop = () => {
-        let MaxIndex = this.$refs.eEmpty.scrollHeight - this.$refs.eEmpty.clientHeight
-        if (this.$refs.eEmpty.scrollTop !== mTop && MaxIndex !== lsat) {
-          let mmTop = mTop
-          if (mmTop > MaxIndex && mmTop !== 0) {
-            mmTop = MaxIndex
-          }
-          //console.log("应该是", mTop, "之前是", this.$refs.eEmpty.scrollTop, "现在是", mmTop, this.$refs.eEmpty.clientHeight, this.$refs.eEmpty.scrollHeight, "Max", MaxIndex)
-          this.$refs.eEmpty.scrollTop = mmTop
-          lsat = MaxIndex
-        }
-        index++
-        if (index > 50) {
-          return
-        }
-        this.$nextTick(() => {
-          setTimeout(() => {
-            SetScrollTop()
-          }, 20)
-        })
-      }
+
+      if (NewName === "") return
       this.$nextTick(() => {
-        SetScrollTop()
+        // Let Element Plus finish its height transition before correcting the
+        // scroll position. Resolve the actual row by its header text rather
+        // than assuming a fixed index or row height.
+        setTimeout(() => {
+          if (this.SettingsScrollRequest !== scrollRequest || this.activeName !== NewName) return
+          const scroller = this.$refs.eEmpty
+          if (!scroller) return
+          const items = scroller.querySelectorAll(".el-collapse-item")
+          let target = null
+          for (let i = 0; i < items.length; i++) {
+            const header = items[i].querySelector(".el-collapse-item__header")
+            if (header && (header.textContent || "").trim() === NewName) {
+              target = header
+              break
+            }
+          }
+          if (!target) return
+
+          const viewport = scroller.getBoundingClientRect()
+          const row = target.getBoundingClientRect()
+          const inset = 8
+          let nextTop = scroller.scrollTop
+          if (row.top < viewport.top + inset) {
+            nextTop += row.top - (viewport.top + inset)
+          } else if (row.bottom > viewport.bottom - inset) {
+            nextTop += row.bottom - (viewport.bottom - inset)
+          } else {
+            return
+          }
+          const maxTop = Math.max(0, scroller.scrollHeight - scroller.clientHeight)
+          scroller.scrollTop = Math.max(0, Math.min(maxTop, nextTop))
+        }, 350)
       })
     }
   },
@@ -350,6 +338,7 @@ export default {
       },
       Title: "程序设置",
       activeName: "",
+      SettingsScrollRequest: 0,
       iconClass: ClassMaxName,
       WindowStyle: "",
       MaxSize: false,

@@ -71,13 +71,122 @@
     item.appendChild(head);
     item.appendChild(wrap);
 
-    function setOpen(v) {
-      item.classList.toggle('is-active', v);
-      wrap.style.display = v ? '' : 'none';
+    var baseWrapStyles = {
+      maxHeight: wrap.style.maxHeight,
+      overflow: wrap.style.overflow,
+      paddingTop: wrap.style.paddingTop,
+      paddingBottom: wrap.style.paddingBottom,
+      transition: wrap.style.transition
+    };
+    var computedWrapStyle = window.getComputedStyle(wrap);
+    var basePaddingTop = computedWrapStyle.paddingTop;
+    var basePaddingBottom = computedWrapStyle.paddingBottom;
+    var animationTimer = 0;
+    var animationFrame = 0;
+    var transitionMs = 300;
+    var durationValue = computedWrapStyle.getPropertyValue('--el-transition-duration').trim();
+    if (durationValue) {
+      var durationNumber = parseFloat(durationValue);
+      if (isFinite(durationNumber)) transitionMs = durationValue.indexOf('ms') >= 0 ? durationNumber : durationNumber * 1000;
     }
-    setOpen(!!open);
+    function clearAnimation() {
+      if (animationTimer) { window.clearTimeout(animationTimer); animationTimer = 0; }
+      if (animationFrame) { window.cancelAnimationFrame(animationFrame); animationFrame = 0; }
+    }
+    function restoreWrapStyles() {
+      wrap.style.maxHeight = baseWrapStyles.maxHeight;
+      wrap.style.overflow = baseWrapStyles.overflow;
+      wrap.style.paddingTop = baseWrapStyles.paddingTop;
+      wrap.style.paddingBottom = baseWrapStyles.paddingBottom;
+      wrap.style.transition = baseWrapStyles.transition;
+    }
+    function setOpen(v, immediate) {
+      var wasVisible = wrap.style.display !== 'none' && window.getComputedStyle(wrap).display !== 'none';
+      item.classList.toggle('is-active', v);
+      head.setAttribute('aria-expanded', v ? 'true' : 'false');
+      clearAnimation();
+      if (immediate || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+        wrap.style.display = v ? '' : 'none';
+        restoreWrapStyles();
+        return;
+      }
+      wrap.style.transition = 'max-height var(--el-transition-duration, 0.3s) ease-in-out, padding-top var(--el-transition-duration, 0.3s) ease-in-out, padding-bottom var(--el-transition-duration, 0.3s) ease-in-out';
+      wrap.style.overflow = 'hidden';
+      if (v) {
+        wrap.style.display = '';
+        if (!wasVisible) {
+          wrap.style.paddingTop = '0px';
+          wrap.style.paddingBottom = '0px';
+          wrap.style.maxHeight = '0px';
+          void wrap.offsetHeight;
+        } else {
+          wrap.style.maxHeight = wrap.getBoundingClientRect().height + 'px';
+        }
+        animationFrame = window.requestAnimationFrame(function () {
+          animationFrame = 0;
+          if (!item.classList.contains('is-active')) return;
+          wrap.style.paddingTop = basePaddingTop;
+          wrap.style.paddingBottom = basePaddingBottom;
+          wrap.style.maxHeight = wrap.scrollHeight + 'px';
+          animationTimer = window.setTimeout(function () {
+            animationTimer = 0;
+            if (item.classList.contains('is-active')) restoreWrapStyles();
+          }, transitionMs + 40);
+        });
+      } else if (wasVisible) {
+        wrap.style.maxHeight = wrap.getBoundingClientRect().height + 'px';
+        void wrap.offsetHeight;
+        animationFrame = window.requestAnimationFrame(function () {
+          animationFrame = 0;
+          if (item.classList.contains('is-active')) return;
+          wrap.style.paddingTop = '0px';
+          wrap.style.paddingBottom = '0px';
+          wrap.style.maxHeight = '0px';
+          animationTimer = window.setTimeout(function () {
+            animationTimer = 0;
+            if (!item.classList.contains('is-active')) {
+              wrap.style.display = 'none';
+              restoreWrapStyles();
+            }
+          }, transitionMs + 40);
+        });
+      } else {
+        wrap.style.display = 'none';
+        restoreWrapStyles();
+      }
+    }
+    function closeOtherItems() {
+      var accordion = item.closest('.el-collapse');
+      if (!accordion) return;
+      var active = accordion.querySelectorAll('.el-collapse-item.is-active');
+      for (var i = 0; i < active.length; i++) {
+        var other = active[i];
+        if (other === item) continue;
+        if (other.classList.contains('sn-extra-item')) {
+          if (typeof other.__snSetOpen === 'function') other.__snSetOpen(false);
+          else {
+            other.classList.remove('is-active');
+            var otherWrap = other.querySelector('.el-collapse-item__wrap');
+            var otherHead = other.querySelector('.el-collapse-item__header');
+            if (otherWrap) otherWrap.style.display = 'none';
+            if (otherHead) otherHead.setAttribute('aria-expanded', 'false');
+          }
+        } else {
+          var otherHead = other.querySelector('.el-collapse-item__header');
+          if (otherHead) {
+            accordion.__snClosingAccordionItem = true;
+            otherHead.click();
+            accordion.__snClosingAccordionItem = false;
+          }
+        }
+      }
+    }
+    item.__snSetOpen = setOpen;
+    setOpen(!!open, true);
     head.addEventListener('click', function () {
-      setOpen(!item.classList.contains('is-active'));
+      var opening = !item.classList.contains('is-active');
+      if (opening) closeOtherItems();
+      setOpen(opening);
     });
     head.addEventListener('keydown', function (e) {
       if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); head.click(); }
@@ -999,6 +1108,33 @@
               openEditor(p, code);
             });
           });
+          var exportBtn = el('button', 'el-button el-button--small');
+          exportBtn.textContent = L('匯出插件', '匯出插件', 'Export plugin');
+          exportBtn.addEventListener('click', function () {
+            exportBtn.disabled = true;
+            doCommand('匯出插件ZIP', { Id: p.id }).then(function (result) {
+              if (result && result.error) throw new Error(result.error);
+              if (!result || !result.data || !result.filename) throw new Error('ZIP 匯出資料無效');
+              var binary = atob(result.data);
+              var bytes = new Uint8Array(binary.length);
+              for (var i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+              var blob = new Blob([bytes], { type: 'application/zip' });
+              var url = URL.createObjectURL(blob);
+              var link = document.createElement('a');
+              link.href = url;
+              link.download = result.filename;
+              link.style.display = 'none';
+              document.body.appendChild(link);
+              link.click();
+              link.remove();
+              setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+              status.style.color = '#67c23a';
+              status.textContent = L('插件 ZIP 已開始下載：', '插件 ZIP 已開始下載：', 'Plugin ZIP download started: ') + result.filename;
+            }).catch(function (e) {
+              status.style.color = '#f56c6c';
+              status.textContent = String(e && e.message ? e.message : e);
+            }).then(function () { exportBtn.disabled = false; });
+          });
           var del = el('button', 'el-button el-button--small');
           del.textContent = L('删除', '刪除', 'Delete');
           del.addEventListener('click', function () {
@@ -1008,7 +1144,7 @@
               status.textContent = L('已删除', '已刪除', 'Deleted');
             });
           });
-          row.appendChild(cb); row.appendChild(main); row.appendChild(edit); row.appendChild(del);
+          row.appendChild(cb); row.appendChild(main); row.appendChild(edit); row.appendChild(exportBtn); row.appendChild(del);
           listBox.appendChild(row);
         });
         listBox.scrollTop = previousScroll;
@@ -1098,9 +1234,34 @@
       wrap.appendChild(codecItem);
       wrap.appendChild(mcpItem);
       main.insertBefore(wrap, main.firstChild);
+      nativeCollapse = wrap;
     }
+    bindSingleOpen(nativeCollapse);
     var panel = mcpItem.querySelector('#' + MCP_ID);
     refresh(panel);
+  }
+  function bindSingleOpen(accordion) {
+    if (!accordion || accordion.__snSingleOpenBound) return;
+    accordion.__snSingleOpenBound = true;
+    accordion.addEventListener('click', function (event) {
+      if (accordion.__snClosingAccordionItem) return;
+      var header = event.target && event.target.closest ? event.target.closest('.el-collapse-item__header') : null;
+      var target = header && header.closest('.el-collapse-item');
+      if (!target || target.classList.contains('is-active')) return;
+      var openExtras = accordion.querySelectorAll('.sn-extra-item.is-active');
+      for (var i = 0; i < openExtras.length; i++) {
+        var extra = openExtras[i];
+        if (extra === target) continue;
+        if (typeof extra.__snSetOpen === 'function') extra.__snSetOpen(false);
+        else {
+          extra.classList.remove('is-active');
+          var wrap = extra.querySelector('.el-collapse-item__wrap');
+          var head = extra.querySelector('.el-collapse-item__header');
+          if (wrap) wrap.style.display = 'none';
+          if (head) head.setAttribute('aria-expanded', 'false');
+        }
+      }
+    }, true);
   }
   function inject() {
     try { injectInner(); } catch (e) { window.__snMcp.err = 'inject: ' + String(e); }
