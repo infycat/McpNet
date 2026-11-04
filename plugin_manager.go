@@ -1,6 +1,8 @@
 package main
 
 import (
+	"archive/zip"
+	"bytes"
 	"encoding/base64"
 	"encoding/hex"
 	"encoding/json"
@@ -18,6 +20,45 @@ import (
 	"github.com/traefik/yaegi/interp"
 	"github.com/traefik/yaegi/stdlib"
 )
+
+func pluginPackageZipBytes(id string) ([]byte, error) {
+	id = sanitizePluginID(id)
+	if id == "" {
+		return nil, fmt.Errorf("插件 ID 无效")
+	}
+	var plugin *loadedPlugin
+	for _, candidate := range plugins() {
+		if candidate.Manifest.ID == id {
+			plugin = candidate
+			break
+		}
+	}
+	if plugin == nil {
+		return nil, fmt.Errorf("找不到插件：%s", id)
+	}
+	var buffer bytes.Buffer
+	writer := zip.NewWriter(&buffer)
+	for _, name := range []string{"plugin.json", "main.go"} {
+		data, err := os.ReadFile(filepath.Join(plugin.Dir, name))
+		if err != nil {
+			_ = writer.Close()
+			return nil, fmt.Errorf("讀取 %s 失敗：%w", name, err)
+		}
+		entry, err := writer.Create(name)
+		if err != nil {
+			_ = writer.Close()
+			return nil, err
+		}
+		if _, err := entry.Write(data); err != nil {
+			_ = writer.Close()
+			return nil, err
+		}
+	}
+	if err := writer.Close(); err != nil {
+		return nil, err
+	}
+	return buffer.Bytes(), nil
+}
 
 // ---------------------------------------------------------------------------
 // Plugin manager

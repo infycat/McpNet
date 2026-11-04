@@ -427,6 +427,18 @@ func event(command string, args *JSON.SyJson) any {
 		return info
 	case "插件源码":
 		return pluginSourceOf(args.GetData("Id"))
+	case "匯出插件ZIP":
+		id := args.GetData("Id")
+		data, err := pluginPackageZipBytes(id)
+		if err != nil {
+			return map[string]any{"error": err.Error()}
+		}
+		manifest := pluginManifestOf(id)
+		name := sanitizePluginID(manifest.Name)
+		if name == "" {
+			name = id
+		}
+		return map[string]any{"filename": name + ".zip", "data": base64.StdEncoding.EncodeToString(data)}
 	case "插件清單":
 		return pluginManifestOf(args.GetData("Id"))
 	case "插件界面動作":

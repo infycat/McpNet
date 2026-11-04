@@ -72,13 +72,15 @@ window.ApplyAppPalette = (palette) => {
     const y = b.match(/[\da-f]{2}/gi).map((v) => parseInt(v, 16));
     return '#' + x.map((v, i) => Math.round(v * (1 - ratio) + y[i] * ratio).toString(16).padStart(2, '0')).join('');
   };
+  const border = mix(surface, text, dark ? 0.4 : 0.44);
+  const softBorder = mix(surface, text, dark ? 0.3 : 0.34);
   root.dataset.appPalette = palette.key || 'custom';
   const vars = {
     '--app-surface': surface,
     '--app-surface-raised': mix(surface, text, dark ? 0.09 : 0.035),
     '--app-surface-muted': mix(surface, text, dark ? 0.15 : 0.075),
     '--app-header': mix(surface, text, dark ? 0.2 : 0.1),
-    '--app-border': mix(surface, text, dark ? 0.28 : 0.18),
+    '--app-border': border,
     '--app-text': text,
     '--app-muted-text': mix(text, surface, 0.28),
     '--app-accent': accent,
@@ -94,12 +96,12 @@ window.ApplyAppPalette = (palette) => {
     '--el-color-primary': accent,
     '--el-fill-color-blank': surface,
     '--el-text-color-placeholder': mix(text, surface, 0.4),
-    '--el-border-color': mix(surface, text, dark ? 0.28 : 0.18),
-    '--el-border-color-light': mix(surface, text, dark ? 0.19 : 0.11),
+    '--el-border-color': border,
+    '--el-border-color-light': softBorder,
     '--el-fill-color-light': mix(surface, text, dark ? 0.13 : 0.055),
     '--el-fill-color-lighter': mix(surface, text, dark ? 0.08 : 0.03),
     '--el-mask-color': dark ? 'rgba(0, 0, 0, 0.65)' : 'rgba(23, 42, 35, 0.35)',
-    '--ag-input-border-color': mix(surface, text, dark ? 0.34 : 0.23),
+    '--ag-input-border-color': border,
     '--ag-input-focus-border-color': accent,
     '--ag-checkbox-checked-color': accent,
     '--ag-range-selection-border-color': accent,
@@ -1318,14 +1320,9 @@ function getMenuItems(Items) {
 
 <style scoped>
 
-.ag-cell-focus, .ag-cell-no-focus {
-  border: none !important;
-}
-
-/* This CSS is to not apply the border for the column having 'no-border' class */
-.no-border.ag-cell:focus {
-  border: none !important;
-  outline: none;
+.ag-cell-focus {
+  outline: 1px solid var(--app-accent, #409eff);
+  outline-offset: -1px;
 }
 
 .example-wrapper {

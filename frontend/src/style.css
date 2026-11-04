@@ -3,7 +3,7 @@
     --app-surface-raised: #292f31;
     --app-surface-muted: #30383a;
     --app-header: #1b1d1e;
-    --app-border: #42484a;
+    --app-border: #737a7c;
     --app-text: #eeeeee;
     --app-muted-text: #b3bdc0;
     --app-accent: #8bcfee;
@@ -18,7 +18,7 @@
     --app-surface-raised: #f8f9f7;
     --app-surface-muted: #e7ebe7;
     --app-header: #e1e6e2;
-    --app-border: #c4ceca;
+    --app-border: #89938d;
     --app-text: #232b26;
     --app-muted-text: #56635c;
     --app-accent: #2a8a6e;
@@ -67,6 +67,80 @@ body {
 :root[data-app-palette] .el-dialog__title,
 :root[data-app-palette] .el-drawer__title {
     color: var(--app-text);
+}
+
+/* Keep form controls visibly separate from their surrounding panels. */
+.el-input__wrapper,
+.el-select .el-input__wrapper,
+.el-select__wrapper {
+    box-shadow: inset 0 0 0 1px var(--app-border, var(--el-border-color, #60666b)) !important;
+}
+
+.el-input__wrapper:hover,
+.el-select .el-input__wrapper:hover,
+.el-select__wrapper:hover {
+    box-shadow: inset 0 0 0 1px var(--app-muted-text, var(--el-text-color-secondary, #a0a7ad)) !important;
+}
+
+.el-input__wrapper.is-focus,
+.el-select .el-input__wrapper.is-focus,
+.el-select__wrapper.is-focused {
+    box-shadow: inset 0 0 0 1px var(--app-accent, var(--el-color-primary, #409eff)) !important;
+}
+
+.el-textarea__inner,
+.el-input-group__prepend,
+.el-input-group__append,
+#sn-lang-item select.el-input__inner {
+    border: 1px solid var(--app-border, var(--el-border-color, #60666b)) !important;
+    box-sizing: border-box;
+}
+
+#sn-lang-item select.el-input__inner {
+    color: var(--app-text, var(--el-text-color-regular, #303133));
+    background-color: var(--app-surface, var(--el-fill-color-blank, #fff));
+    border-radius: var(--el-border-radius-base, 4px);
+    padding: 0 10px;
+}
+
+.el-textarea__inner:focus,
+#sn-lang-item select.el-input__inner:focus {
+    border-color: var(--app-accent, var(--el-color-primary, #409eff)) !important;
+    outline: none;
+}
+
+/* Tables need both row and column boundaries; theme defaults are mostly
+   horizontal and can make neighboring editable cells look like one field. */
+.ag-theme-balham,
+.ag-theme-balham-dark {
+    --ag-border-color: var(--app-border, #60666b);
+    --ag-secondary-border-color: var(--app-border, #60666b);
+    --ag-header-column-separator-display: block;
+    --ag-header-column-separator-width: 1px;
+    --ag-header-column-separator-height: 100%;
+    --ag-header-column-separator-color: var(--app-border, #60666b);
+}
+
+.ag-theme-balham .ag-cell,
+.ag-theme-balham-dark .ag-cell {
+    border-right: 1px solid var(--app-border, #60666b);
+}
+
+.ag-theme-balham .ag-cell:last-child,
+.ag-theme-balham-dark .ag-cell:last-child {
+    border-right: 0;
+}
+
+.el-table,
+.el-table__inner-wrapper::before,
+.el-table td.el-table__cell,
+.el-table th.el-table__cell {
+    --el-table-border-color: var(--app-border, var(--el-border-color, #60666b));
+}
+
+.el-table th.el-table__cell:not(:last-child),
+.el-table td.el-table__cell:not(:last-child) {
+    border-right: 1px solid var(--app-border, var(--el-border-color, #60666b));
 }
 
 @font-face {

@@ -10,6 +10,7 @@
 - 新增「匯出插件」按鈕，可將插件的 `plugin.json` 與 `main.go` 打包為 ZIP 下載；匯出時不再關閉設定介面。
 - 新增的語言、主題、插件功能與 MCP 區塊，現在與舊設定區共用一次只展開一項的行為，避免多個面板同時打開造成高度與捲軸位置跳動。
 - 加強表單欄位和表格分隔線的可見度，改善部分主題下邊界不清的問題。
+- 新版語言、主題、插件功能與 MCP 區塊的展開及切換，現在使用與舊設定區一致的平滑高度動畫。
 
 ### English
 
@@ -19,13 +20,12 @@
 - Added an “Export plugin” button that downloads a ZIP containing the plugin's `plugin.json` and `main.go`; exporting no longer closes the settings window.
 - The new Language, Theme, Plugin Features, and MCP sections now follow the same single-open accordion behavior as the existing settings, avoiding multiple panels shifting the content height and scrollbar.
 - Improved form field and table separators for clearer boundaries across themes.
+- New Language, Theme, Plugin Features, and MCP sections now use the same smooth height animation as the existing settings when opening or switching sections.
 
 - **Platform / 平台:** Windows x64
 - **File / 檔案:** `McpNet-v1.2.5-windows-x64.exe`
-- **Size / 大小:** 100,298,752 bytes
-- **SHA-256:** `63BC5CDC8A783B863A5FDA120AF2BCC90E950F7B677AAD2613CF0D8A1DB65A89`
-- **Size / 大小:** 100,298,752 bytes
-- **SHA-256:** `63BC5CDC8A783B863A5FDA120AF2BCC90E950F7B677AAD2613CF0D8A1DB65A89`
+- **Size / 大小:** 101,068,800 bytes
+- **SHA-256:** `5FB02CD1893031DF893FB2C85CD902B2C08BDB7C4C259DCDC1780554ECA647D1`
 - **Release / 發布:** [GitHub Release](https://github.com/infycat/McpNet/releases/tag/v1.2.5)
 
 ## v1.2.4 — 2026-10-25 — Automatic Local CA Generation / 本機 CA 自動產生
