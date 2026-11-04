@@ -1,21 +1,31 @@
 # Release Notes / 版本紀錄
 
-## v1.2.5 — 2026-10-27 — Process Capture Repair / 進程封包捕獲修復
+## v1.2.5 — 2026-11-04 — Process Capture, Plugin Export & Settings UI Fixes / 進程捕獲、插件匯出與設定介面修復
 
 ### 繁體中文
 
 - 修復部分遊戲進程的 HTTP 與 WebSocket 流量無法進入捕獲的問題：進程攔截改用 WFP/NFAPI 路徑，並在載入驅動時自動啟動僅綁定 `127.0.0.1` 的本機捕獲接收端。
 - 此流程不會自動設定 Windows 系統代理，也不會新增防火牆規則；程式設定中的監聽狀態會反映本機接收端是否運行。
 - 已用 MiniGameApp 實際驗證，捕獲到 HTTP 200 與 WebSocket 101 流量。
+- 新增「匯出插件」按鈕，可將插件的 `plugin.json` 與 `main.go` 打包為 ZIP 下載；匯出時不再關閉設定介面。
+- 新增的語言、主題、插件功能與 MCP 區塊，現在與舊設定區共用一次只展開一項的行為，避免多個面板同時打開造成高度與捲軸位置跳動。
+- 加強表單欄位和表格分隔線的可見度，改善部分主題下邊界不清的問題。
 
 ### English
 
 - Fixed HTTP and WebSocket traffic from some game processes missing from capture. Process interception now uses the WFP/NFAPI path and automatically starts a capture endpoint bound only to `127.0.0.1` when the driver is loaded.
 - This does not configure the Windows system proxy or add a firewall rule. The app's listener status reflects whether the local endpoint is running.
 - Verified against MiniGameApp with captured HTTP 200 and WebSocket 101 traffic.
+- Added an “Export plugin” button that downloads a ZIP containing the plugin's `plugin.json` and `main.go`; exporting no longer closes the settings window.
+- The new Language, Theme, Plugin Features, and MCP sections now follow the same single-open accordion behavior as the existing settings, avoiding multiple panels shifting the content height and scrollbar.
+- Improved form field and table separators for clearer boundaries across themes.
 
 - **Platform / 平台:** Windows x64
 - **File / 檔案:** `McpNet-v1.2.5-windows-x64.exe`
+- **Size / 大小:** 100,298,752 bytes
+- **SHA-256:** `63BC5CDC8A783B863A5FDA120AF2BCC90E950F7B677AAD2613CF0D8A1DB65A89`
+- **Size / 大小:** 100,298,752 bytes
+- **SHA-256:** `63BC5CDC8A783B863A5FDA120AF2BCC90E950F7B677AAD2613CF0D8A1DB65A89`
 - **Release / 發布:** [GitHub Release](https://github.com/infycat/McpNet/releases/tag/v1.2.5)
 
 ## v1.2.4 — 2026-10-25 — Automatic Local CA Generation / 本機 CA 自動產生
