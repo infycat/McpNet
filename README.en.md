@@ -1,4 +1,4 @@
-<h1><img src="build/appicon.png" width="72" height="72" align="absmiddle" alt=""> McpNet</h1>
+<h1><img src="build/appicon.png" width="48" height="48" align="absmiddle" alt=""> McpNet</h1>
 
 > Windows desktop network analysis and protocol debugging tool with packet inspection, rules, plugins, and a local MCP service.
 
