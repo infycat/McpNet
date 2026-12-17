@@ -1,6 +1,4 @@
-# McpNet
-
-<p align="center"><img src="build/appicon.png" width="176" alt="McpNet icon" /></p>
+<h1><img src="build/appicon.png" width="72" height="72" align="absmiddle" alt=""> McpNet</h1>
 
 > Windows 桌面网络分析与协议调试工具，整合封包查看、规则处理、插件扩展与本机 MCP 服务。
 
