@@ -1,6 +1,4 @@
-# McpNet
-
-<p align="center"><img src="build/appicon.png" width="176" alt="McpNet icon" /></p>
+<h1><img src="build/appicon.png" width="72" height="72" align="absmiddle" alt=""> McpNet</h1>
 
 > Windows desktop network analysis and protocol debugging tool with packet inspection, rules, plugins, and a local MCP service.
 
