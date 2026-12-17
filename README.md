@@ -1,6 +1,4 @@
-# McpNet
-
-<p align="center"><img src="build/appicon.png" width="176" alt="McpNet icon combining Net lettering, packet paths, and MCP connection nodes" /></p>
+# <img src="build/appicon.png" width="72" height="72" alt=""> McpNet
 
 > Windows 桌面網路分析與協定除錯工具，整合封包檢視、規則處理、插件擴充與本機 MCP 服務。
 
