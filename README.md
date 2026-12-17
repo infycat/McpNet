@@ -1,4 +1,4 @@
-<h1><img src="build/appicon.png" width="72" height="72" align="absmiddle" alt=""> McpNet</h1>
+<h1><img src="build/appicon.png" width="48" height="48" align="absmiddle" alt=""> McpNet</h1>
 
 > Windows 桌面網路分析與協定除錯工具，整合封包檢視、規則處理、插件擴充與本機 MCP 服務。
 
